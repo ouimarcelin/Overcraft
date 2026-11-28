@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Overcraft · Palette</title>
+<link rel="stylesheet" href="app.css">
+<style>
+  body { user-select: none; overflow: hidden; }
+  .bar { display: flex; gap: 6px; align-items: center; padding: 8px 10px 0; flex-wrap: wrap; }
+  .chip { display: flex; gap: 6px; align-items: center; padding: 4px 9px; border-radius: 7px; background: #2a2a2e;
+    border: 1.5px solid transparent; font-size: 12px; cursor: pointer; }
+  .chip.on { background: #3a3a42; border-color: var(--accent); font-weight: 600; }
+  .chip .badge { width: 18px; height: 18px; font-size: 8px; border-radius: 5px; }
+  .row { display: flex; gap: 6px; padding: 10px; flex-wrap: wrap; }
+  .tile { width: 46px; height: 46px; border-radius: 6px; background: rgba(255,255,255,.07); border: none; padding: 0;
+    display: flex; align-items: center; justify-content: center; position: relative; }
+  .tile:hover { background: rgba(255,255,255,.16); }
+  .tile img { width: 26px; height: 26px; filter: invert(1); }
+  .tile svg { width: 26px; height: 26px; }
+  .tile.more::after { content: ""; position: absolute; right: 3px; bottom: 3px; border: 4px solid transparent;
+    border-right-color: #ddd; border-bottom-color: #ddd; }
+  .tile:disabled { opacity: .3; }
+  .menu { position: absolute; background: #2c2c31; border: 1px solid var(--line); border-radius: 8px; padding: 4px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.5); z-index: 5; }
+  .menu div { padding: 6px 12px; border-radius: 5px; cursor: pointer; white-space: nowrap; }
+  .menu div:hover { background: var(--accent); }
+  .sys { border-top: 1px solid var(--line); }
+  .sys .head { display: flex; justify-content: space-between; padding: 9px 14px; letter-spacing: 2.5px; font-size: 12px; color: var(--dim); cursor: pointer; }
+  .sys .body { padding: 0 14px 12px; display: flex; flex-direction: column; gap: 9px; font-size: 12px; }
+  .sys .line { display: flex; gap: 10px; align-items: center; }
+  .sys .btns { display: flex; gap: 8px; } .sys .btns button { flex: 1; }
+  footer { border-top: 1px solid var(--line); padding: 8px 14px; font-size: 11px; }
+  footer .st { display: flex; gap: 8px; align-items: center; }
+  footer .st .m { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .warn { color: var(--warn); }
+</style></head>
+<body>
+<div class="bar" id="target"></div>
+<div class="bar" id="source"></div>
+<div class="row" id="row"></div>
+<div class="sys" id="sys"></div>
+<footer id="foot"></footer>
+<script>window.IS_PALETTE = true;</script>
+<script src="common.js"></script>
+<script>
+let S = null, sysOpen = localStorage.getItem("oc-sys") !== "0", lastFocus = null;
+const ORDER = ["push", "update", "split", "newcomp", "importdoc", "swatches", "guides", "pushvc", "newdoc"];
+const EXTRA = { pushvc: "Envoyer les calques de forme sélectionnés d'EffectCraft vers VectorCraft",
+  newdoc: "Nouveau document VectorCraft à la taille de la compo EffectCraft" };
+const GLYPH = { push: "vcpush", rasterize: "vcrasterize", update: "vcupdate", newcomp: "newcomp", importdoc: "importdoc",
+  swatches: "swatches", guides: "guides", setup: "setup" };
+const LINE = {
+  split: '<rect x="2" y="2" width="9" height="9"/><rect x="15" y="2" width="9" height="9"/><rect x="2" y="15" width="9" height="9"/><rect x="15" y="15" width="9" height="9"/>',
+  pushvc: '<path d="M13 2V19M6 12L13 19L20 12M2 24H24"/>',
+  newdoc: '<path d="M4 1H16L22 7V25H4Z M13 9V19 M8 14H18"/>',
+  combine: '<rect x="3" y="3" width="14" height="14"/><rect x="9" y="9" width="14" height="14"/>',
+  sequence: '<rect x="2" y="5" width="22" height="16"/><path d="M7 5V21M19 5V21"/>',
+};
+const BLENDER = new Set(["push", "split", "combine", "update"]);
+
+function icon(id) {
+  if (GLYPH[id]) return el("img", { src: "/glyphs/" + GLYPH[id] + ".svg", alt: "" });
+  const s = el("span", { html: `<svg viewBox="0 0 26 26" fill="none" stroke="#eee" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${LINE[id] || '<circle cx="13" cy="13" r="9"/>'}</svg>` });
+  return s.firstChild;
+}
+
+function closeMenus() { document.querySelectorAll(".menu").forEach(m => m.remove()); }
+document.addEventListener("click", closeMenus);
+
+function transferMenu(btn) {
+  const bl = S.target === "Blender";
+  const items = bl
+    ? [["push", "Envoyer (un objet par objet)"], ["split", "Un objet par forme"], ["combine", "Un seul objet"], ["update", "Mettre à jour dans Blender"]]
+    : [["push", "Transférer"], ["split", "Diviser en calques"], ["combine", "Combiner en un seul calque"], ["rasterize", "Rastériser la sélection"]];
+  const r = btn.getBoundingClientRect();
+  const m = el("div", { class: "menu" }, items.map(([id, t]) => el("div", { onclick: () => doOp("action", { id }) }, t)));
+  m.style.left = r.left + "px"; m.style.top = r.bottom + 4 + "px";
+  document.body.append(m);
+}
+
+function render() {
+  const t = document.getElementById("target");
+  t.replaceChildren(el("span", { class: "dim small" }, "Envoyer vers"),
+    ...["EffectCraft", "Blender"].map(app => el("div", { class: "chip" + (S.target === app ? " on" : ""),
+      title: app === "Blender" ? "Les boutons envoient vers Blender (courbes ou maillage)" : "Les boutons envoient vers EffectCraft (calques)",
+      onclick: () => doOp("target", { value: app }).then(tick) }, badge(app), app,
+      el("span", { class: "dot" + ((app === "Blender" ? S.hosts.BLPort : S.hosts.ECPort) ? " on" : "") }))));
+  const src = document.getElementById("source");
+  const port = { VectorCraft: S.hosts.VCPort, FigCraft: S.hosts.FCPort, DesignCraft: S.hosts.DCPort, PhotoCraft: S.hosts.PCPort };
+  src.replaceChildren(el("span", { class: "dim small" }, "Depuis"),
+    ...Object.keys(port).map(app => el("div", { class: "chip" + (S.source === app ? " on" : ""), title: "App de dessin d'où partent les formes",
+      onclick: () => doOp("source", { value: app }).then(tick) }, badge(app), app, el("span", { class: "dot" + (port[app] ? " on" : "") }))));
+
+  const visible = new Map((S.visible || []).map(a => [a.id, a.name]));
+  const row = document.getElementById("row");
+  const tiles = [el("button", { class: "tile", title: "Transférer la sélection vers " + S.target,
+    onclick: () => doOp("action", { id: "push" }) }, badge(S.target, 36))];
+  for (const id of ORDER) {
+    const name = EXTRA[id] || visible.get(id);
+    if (!name) continue;
+    if (id === "push") {
+      const b = el("button", { class: "tile more", title: "Transférer (clic droit ou coin : autres méthodes)",
+        onclick: e => { const r = b.getBoundingClientRect(); if (e.clientX > r.right - 14 && e.clientY > r.bottom - 14) { e.stopPropagation(); closeMenus(); transferMenu(b); } else doOp("action", { id }); },
+        oncontextmenu: e => { e.preventDefault(); e.stopPropagation(); closeMenus(); transferMenu(b); } }, icon(id));
+      tiles.push(b); continue;
+    }
+    const usable = S.target !== "Blender" || BLENDER.has(id);
+    tiles.push(el("button", { class: "tile", title: usable ? name : name + " (EffectCraft seulement)", disabled: !usable,
+      onclick: () => doOp("action", { id }) }, icon(id)));
+  }
+  row.replaceChildren(...tiles);
+
+  const sys = document.getElementById("sys");
+  const o = S.options;
+  const active = document.activeElement && document.activeElement.tagName === "INPUT";
+  if (!active) sys.replaceChildren(
+    el("div", { class: "head", onclick: () => { sysOpen = !sysOpen; localStorage.setItem("oc-sys", sysOpen ? "1" : "0"); render(); } },
+      "SYSTÈME", el("span", {}, sysOpen ? "▾" : "▸")),
+    sysOpen ? el("div", { class: "body" },
+      el("div", { class: "dim" }, "Export d'images relatif"),
+      el("div", { class: "line" },
+        el("label", { class: "check", title: "Coché : le dossier est à côté du projet EffectCraft. Décoché : chemin absolu." },
+          el("input", { type: "checkbox", checked: o.relative, onchange: e => doOp("options", { value: { relative: e.target.checked } }) }), "Depuis le projet EffectCraft"),
+        el("input", { type: "text", value: o.folder, style: "flex:1", onchange: e => doOp("options", { value: { folder: e.target.value } }) })),
+      el("div", { class: "line" }, el("span", { class: "dim" }, "Échelle d'export des images"),
+        el("input", { type: "text", value: o.scale.toFixed(2), style: "width:64px",
+          onchange: e => { let v = parseFloat(e.target.value.replace(",", ".")); v = v > 0 ? Math.min(v, 16) : 2; doOp("options", { value: { scale: v } }); } })),
+      el("div", { class: "btns" }, el("button", { onclick: () => doOp("setup") }, "Setup"), el("button", { onclick: () => doOp("help") }, "Aide"))) : null);
+
+  const srcPort = port[S.source];
+  document.getElementById("foot").replaceChildren(
+    el("div", { class: "st" }, el("span", { class: "m " + (S.ok ? "dim" : "warn"), title: S.message }, (S.working ? "… " : S.ok ? "" : "⚠ ") + S.message),
+      el("span", { class: "dot" + (srcPort ? " on" : "") }), APPS[S.source].short,
+      el("span", { class: "dot" + (S.hosts.ECPort ? " on" : "") }), "Ec"),
+    el("div", { class: "dim", style: "font-size:12px;margin-top:3px" }, "Overcraft - " + S.version));
+  const h = document.body.scrollHeight;
+  if (Math.abs(window.innerHeight - h) > 4 && window.resizeTo) window.resizeTo(window.outerWidth, h + (window.outerHeight - window.innerHeight));
+}
+
+async function tick() {
+  try {
+    S = await state();
+    if (!S.paletteOpen) { window.close(); return; }
+    if (lastFocus !== null && S.paletteFocus !== lastFocus) window.focus();
+    lastFocus = S.paletteFocus;
+    render();
+  } catch (e) { document.getElementById("foot").textContent = e.message; }
+}
+window.addEventListener("beforeunload", () => navigator.sendBeacon && fetch("/api/do", { method: "POST", keepalive: true,
+  headers: { "X-Overcraft": TOKEN, "Content-Type": "application/json" }, body: JSON.stringify({ op: "palette", value: false }) }));
+tick(); setInterval(tick, 1000);
+</script>
+</body></html>

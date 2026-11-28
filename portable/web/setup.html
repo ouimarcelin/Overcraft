@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Overcraft</title>
+<link rel="stylesheet" href="app.css">
+<style>
+  body { display: flex; }
+  nav { width: 128px; flex: none; background: #1a1a1c; border-right: 1px solid var(--line);
+    display: flex; flex-direction: column; gap: 8px; padding: 14px 12px; }
+  nav button { background: none; border: none; height: 64px; border-radius: 12px; color: var(--dim); }
+  nav button.on { background: #2c2c32; color: var(--text); }
+  nav .grow { flex: 1; }
+  main { flex: 1; display: flex; min-width: 0; }
+  .scroll { flex: 1; overflow-y: auto; }
+  section { padding: 24px 28px; border-bottom: 1px solid var(--line); }
+  .card { display: flex; gap: 18px; }
+  .card h2 { margin: 0 0 2px; font-size: 22px; font-weight: 500; }
+  .card .where { color: var(--accent); margin-bottom: 10px; }
+  .box { border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .box .row { display: flex; gap: 8px; margin: 8px 0; flex-wrap: wrap; }
+  .toggles { display: flex; flex-direction: column; gap: 14px; }
+  .toggles .t { font-size: 16px; }
+  aside { width: 360px; flex: none; border-left: 1px solid var(--line); display: flex; flex-direction: column; }
+  aside .hero { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 24px; gap: 12px; }
+  .logo { width: 88px; height: 88px; border-radius: 22px; background: #111; display: flex; align-items: center;
+    justify-content: center; font-size: 44px; }
+  .check-row { display: flex; gap: 12px; align-items: center; padding: 11px 20px; border-top: 1px solid var(--line); font-size: 15px; }
+  .ok { color: var(--ok); } .warn { color: var(--warn); }
+  .msg { min-height: 40px; }
+  table { border-collapse: collapse; }
+  td { padding: 4px 10px 4px 0; }
+  h1 { font-weight: 600; font-size: 26px; margin: 0 0 16px; }
+</style></head>
+<body>
+<nav id="nav"></nav>
+<main id="main"></main>
+<script src="common.js"></script>
+<script>
+let S = null, page = null, draft = null;
+const PAGES = [["setup", "Setup"], ["hosts", "Hôtes"], ["system", "Système"]];
+
+function nav() {
+  const n = document.getElementById("nav");
+  n.replaceChildren(
+    ...PAGES.map(([id, t]) => el("button", { class: page === id ? "on" : "", onclick: () => { page = id; doOp("page", { page: id }); render(); } }, t)),
+    el("div", { class: "grow" }),
+    el("button", { onclick: () => doOp("palette") }, "Palette"),
+    el("button", { onclick: () => doOp("help") }, "Aide"));
+}
+
+function part(installed, label, what, inst, uninst) {
+  return el("div", {},
+    el("div", { class: "t" }, `${label} ${installed ? "installé" : "non installé"}`),
+    el("div", { class: "row" },
+      el("button", { onclick: () => doOp("install", { what: inst }) }, installed ? "Réinstaller" : "Installer"),
+      installed && uninst ? el("button", { onclick: () => doOp("uninstall", { what: uninst }) }, "Désinstaller") : null),
+    el("div", { class: "dim small" }, what));
+}
+
+function card(app, title, where, body, openLabel) {
+  return el("section", {}, el("div", { class: "card" }, badge(app),
+    el("div", { style: "flex:1" }, el("h2", {}, title), el("div", { class: "where" }, where),
+      el("div", { class: "box" }, body,
+        el("div", { class: "row" }, el("button", { onclick: () => doOp("open", { app }) }, openLabel || "Ouvrir " + app))))));
+}
+
+function host(app, title, where, installed, okText, noText, note, what) {
+  return card(app, title, where, el("div", {},
+    el("div", { class: "t" }, installed ? okText : noText),
+    el("div", { class: "row" },
+      el("button", { onclick: () => doOp("install", { what }) }, installed ? "Réinstaller" : "Installer"),
+      installed ? el("button", { onclick: () => doOp("uninstall", { what }) }, "Désinstaller") : null),
+    el("div", { class: "dim small" }, note)));
+}
+
+function setupPage() {
+  const h = S.hosts, P = S.ports;
+  const t = (key, title, note) => el("label", { class: "check" },
+    el("input", { type: "checkbox", checked: S.auto[key], onchange: e => doOp("auto", { key, value: e.target.checked }) }),
+    el("div", {}, el("div", { class: "t" }, title), note ? el("div", { class: "dim small" }, note) : null));
+  const restart = S.os === "Linux" ? "Prend effet à la prochaine ouverture de session." : "Prend effet au prochain lancement de l'app.";
+  const scroll = el("div", { class: "scroll" },
+    el("section", { class: "toggles" },
+      el("label", { class: "check" },
+        el("input", { type: "checkbox", checked: S.launchAtLogin, onchange: e => doOp("launchAtLogin", { value: e.target.checked }).catch(err => alert(err.message)) }),
+        el("div", {}, el("div", { class: "t" }, "Lancer Overcraft à l'ouverture de session"),
+          el("div", { class: "dim small" }, "Overcraft tourne en arrière-plan ; rouvre-le pour revoir cette fenêtre."))),
+      t("autoControlPortVC", `Connecter VectorCraft automatiquement (port ${P.VectorCraft})`, `VectorCraft ouvert depuis le menu ou le bureau ouvre son port de contrôle. ${restart}`),
+      t("autoControlPortFC", `Connecter FigCraft automatiquement (port ${P.FigCraft})`),
+      t("autoControlPortDC", `Connecter DesignCraft automatiquement (port ${P.DesignCraft})`),
+      t("autoControlPortPC", `Connecter PhotoCraft automatiquement (port ${P.PhotoCraft}, avec jeton)`),
+      t("autoControlPort", `Connecter EffectCraft automatiquement (port ${P.EffectCraft})`, `EffectCraft ouvert depuis le menu ou le bureau ouvre son port de contrôle. ${restart}`)),
+    card("VectorCraft", "VectorCraft", "Fenêtre › Bibliothèques de symboles › Overcraft", el("div", {},
+      part(h.VCLibrary, "Panneau", "Onglet ancrable à côté de Propriétés ; son bouton ouvre la palette Overcraft.", "vectorcraft", "vectorcraft"),
+      el("hr", { style: "border:0;border-top:1px solid var(--line);margin:12px 0" }),
+      part(h.VCPlugin, "Plug-in", "Objet › Plug-ins › Overcraft : Envoyer, Calques séparés, Afficher le panneau. VectorCraft demande de confirmer l'installation.", "vcplugin", h.VCPort ? "vcplugin" : null))),
+    host("FigCraft", "Plug-in FigCraft", "Plug-ins › Overcraft", h.FCPlugin, "Le plug-in est installé", "Le plug-in n'est pas installé",
+      "Un panneau Overcraft avec les boutons et une ligne d'état.", "figcraft"),
+    host("DesignCraft", "Bibliothèque DesignCraft", "Panneau Bibliothèque › Overcraft", h.DCLibrary, "La bibliothèque est installée", "La bibliothèque n'est pas installée",
+      "Le bouton « Place » d'une ligne lance l'action. Overcraft relit les tracés du document (le texte et les images ne passent pas).", "designcraft"),
+    host("PhotoCraft", "Actions PhotoCraft", "Fenêtre › Actions › Overcraft (mode Boutons)", h.PCActions, "Les actions sont installées", "Les actions ne sont pas installées",
+      "Un jeu d'actions « Overcraft ». PhotoCraft envoie des pixels : calques, sélection rastérisée, séquence d'images, document en PSD.", "photocraft"),
+    host("EffectCraft", "Panneau EffectCraft", "Fenêtre › Overcraft › Overcraft.jsx (panneau ancrable)", h.ECPanel, "Le panneau est installé", "Le panneau n'est pas installé",
+      "Ses boutons ramènent la sélection de l'app de dessin dans la composition active.", "effectcraft"),
+    host("Blender", "Plug-in Blender", "Vue 3D › barre latérale (N) › Overcraft", h.BLInstalled,
+      h.BLPort ? "Le plug-in est installé · Blender connecté" : "Le plug-in est installé", "Le plug-in n'est pas installé",
+      "Formes de VectorCraft en courbes ou maillage propre ; objets 3D, caméra, lumières et clés d'animation vers EffectCraft. Ferme Blender avant d'installer.", "blender"));
+  const row = (ok, text, optional) => el("div", { class: "check-row" },
+    el("span", { class: ok ? "ok" : optional ? "dim" : "warn" }, ok ? "✓" : optional ? "○" : "!"), text);
+  const aside = el("aside", {},
+    el("div", { class: "hero" }, el("div", { class: "logo" }, "⇄"), el("h1", { style: "margin:0" }, "Overcraft setup"),
+      el("div", { class: "dim" }, "Installe les extensions de tes apps de dessin, d'EffectCraft et de Blender."),
+      el("div", { class: "dim" }, "Garde Overcraft lancé : c'est lui qui relie les apps entre elles."),
+      el("div", { class: "msg small " + (S.ok ? "dim" : "warn") }, (S.working ? "… " : "") + S.message)),
+    row(true, `App Overcraft (${S.os})`),
+    row(h.VCLibrary && h.VCPlugin, "Extensions VectorCraft"),
+    row(h.ECPanel, "Panneau EffectCraft"),
+    row(h.FCPlugin, "Plug-in FigCraft", true),
+    row(h.DCLibrary, "Bibliothèque DesignCraft", true),
+    row(h.PCActions, "Actions PhotoCraft", true),
+    row(h.BLInstalled, h.BLPort ? "Plug-in Blender · connecté" : "Plug-in Blender", true),
+    row(h.ECPort, h.ECRunning ? "EffectCraft connecté" : "EffectCraft (fermé)"),
+    row(h.VCPort, h.VCRunning ? "VectorCraft connecté" : "VectorCraft (fermé)", true));
+  return [scroll, aside];
+}
+
+function hostsPage() {
+  if (!draft) draft = JSON.parse(JSON.stringify(S.hidden));
+  const blocks = ["VectorCraft", "FigCraft", "DesignCraft", "PhotoCraft"].map(app => el("section", {},
+    el("div", { class: "card" }, badge(app), el("div", {}, el("h2", {}, app),
+      el("div", { class: "dim small", style: "margin-bottom:8px" }, "Boutons affichés dans le panneau Overcraft de " + app),
+      el("table", {}, S.actions[app].map(a => el("tr", {}, el("td", {},
+        el("label", { class: "check" }, el("input", { type: "checkbox", checked: !draft[app].includes(a.id),
+          onchange: e => { const s = new Set(draft[app]); e.target.checked ? s.delete(a.id) : s.add(a.id); draft[app] = [...s]; } }), a.name)))))))));
+  const conn = Object.entries({ VectorCraft: S.hosts.VCPort, FigCraft: S.hosts.FCPort, DesignCraft: S.hosts.DCPort,
+    PhotoCraft: S.hosts.PCPort, EffectCraft: S.hosts.ECPort, Blender: S.hosts.BLPort }).filter(([, v]) => v);
+  return [el("div", { class: "scroll" }, ...blocks,
+      el("section", {}, el("button", { onclick: () => { draft = null; render(); } }, "Annuler"), " ",
+        el("button", { onclick: () => doOp("visibility", { hidden: draft }) }, "Enregistrer"))),
+    el("aside", {}, el("div", { class: "hero" }, el("h1", {}, "Actuellement connectés"),
+      conn.length ? conn.map(([a]) => el("div", { style: "display:flex;gap:10px;align-items:center" }, badge(a, 32), a))
+        : el("div", { class: "dim" }, "Aucune app connectée. Ouvre VectorCraft, FigCraft, DesignCraft ou EffectCraft.")))];
+}
+
+function systemPage() {
+  return [el("div", { class: "scroll" }, el("section", {},
+    el("h1", {}, "Overcraft"),
+    el("div", { class: "dim" }, `Version ${S.version} · ${S.os}`),
+    el("p", {}, "VectorCraft · FigCraft · DesignCraft · PhotoCraft → EffectCraft · Blender"),
+    el("p", { class: "dim" }, "Aucune licence ni compte : tout reste sur cet ordinateur. Les apps se parlent par des ports locaux (127.0.0.1), jamais par le réseau."),
+    el("p", { class: "dim small" }, "Dossier Overcraft : " + S.folder),
+    el("div", { style: "display:flex;gap:8px;flex-wrap:wrap" },
+      el("button", { onclick: () => doOp("reveal") }, "Ouvrir le dossier Overcraft"),
+      el("button", { onclick: () => { if (confirm("Réinitialiser les réglages d'Overcraft ? Les extensions installées restent.")) doOp("reset"); } }, "Réinitialiser les réglages"),
+      el("button", { onclick: () => { if (confirm("Quitter Overcraft ? Les apps ne seront plus reliées.")) doOp("quit").then(() => window.close()); } }, "Quitter Overcraft"))))];
+}
+
+function render() {
+  if (!S) return;
+  if (!page) page = S.setupPage || "setup";
+  nav();
+  const parts = page === "hosts" ? hostsPage() : page === "system" ? systemPage() : setupPage();
+  const main = document.getElementById("main");
+  const keep = main.querySelector(".scroll")?.scrollTop || 0;
+  main.replaceChildren(...parts);
+  const sc = main.querySelector(".scroll"); if (sc) sc.scrollTop = keep;
+}
+
+async function loop() {
+  try { S = await state(); if (page !== "hosts" || !draft) render(); else nav(); }
+  catch (e) { document.getElementById("main").replaceChildren(el("section", {}, el("h1", {}, "Overcraft n'est pas lancé"), el("p", { class: "dim" }, e.message))); }
+  setTimeout(loop, 1500);
+}
+loop();
+</script>
+</body></html>

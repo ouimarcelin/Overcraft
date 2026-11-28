@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Overcraft · Aide</title>
+<link rel="stylesheet" href="app.css">
+<style>
+  body { overflow-y: auto; } article { max-width: 860px; margin: 0 auto; padding: 28px 32px 60px; }
+  h1, h2, h3 { font-weight: 600; } h2 { border-bottom: 1px solid var(--line); padding-bottom: 4px; margin-top: 34px; }
+  code { background: #2c2c31; padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+  pre { background: #18181a; padding: 12px; border-radius: 8px; overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; } td, th { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
+  a { color: var(--accent); }
+</style></head>
+<body><article id="doc">Chargement…</article>
+<script>
+// A small Markdown reader for the README: headings, lists, tables, code, bold, links.
+function inline(s) {
+  s = s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return s.replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+}
+function md(text) {
+  const lines = text.split("\n"); let html = "", i = 0;
+  while (i < lines.length) {
+    const l = lines[i];
+    if (l.startsWith("```")) { let code = ""; i++; while (i < lines.length && !lines[i].startsWith("```")) code += lines[i++] + "\n"; i++;
+      html += "<pre>" + code.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</pre>"; continue; }
+    const h = l.match(/^(#{1,4}) (.*)/); if (h) { html += `<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`; i++; continue; }
+    if (l.startsWith("|")) { let rows = []; while (i < lines.length && lines[i].startsWith("|")) rows.push(lines[i++]);
+      rows = rows.filter(r => !/^\|[\s\-:|]+\|$/.test(r));
+      html += "<table>" + rows.map((r, k) => "<tr>" + r.slice(1, -1).split("|").map(c => (k ? "<td>" : "<th>") + inline(c.trim())).join("") + "</tr>").join("") + "</table>"; continue; }
+    if (/^\s*[-*] /.test(l)) { html += "<ul>"; while (i < lines.length && /^\s*[-*] /.test(lines[i])) html += "<li>" + inline(lines[i++].replace(/^\s*[-*] /, "")) + "</li>"; html += "</ul>"; continue; }
+    if (/^\d+\. /.test(l)) { html += "<ol>"; while (i < lines.length && /^\d+\. /.test(lines[i])) html += "<li>" + inline(lines[i++].replace(/^\d+\. /, "")) + "</li>"; html += "</ol>"; continue; }
+    if (l.trim() === "") { i++; continue; }
+    let p = ""; while (i < lines.length && lines[i].trim() !== "" && !/^(#|\||```|\s*[-*] |\d+\. )/.test(lines[i])) p += lines[i++] + " ";
+    html += "<p>" + inline(p) + "</p>";
+  }
+  return html;
+}
+fetch("/readme.md").then(r => r.text()).then(t => document.getElementById("doc").innerHTML = md(t));
+</script></body></html>

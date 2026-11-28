@@ -1,0 +1,11 @@
+{
+  "id": "app.overcraft.figcraft",
+  "name": "Overcraft",
+  "version": "1.1.0",
+  "author": "Overcraft",
+  "description": "Transfère la sélection vers EffectCraft (calques de forme), via l'app Overcraft.",
+  "main": "overcraft_figcraft.wasm",
+  "api": 2,
+  "permissions": { "access": "read" },
+  "commands": [ { "id": "panel", "label": "Overcraft" } ]
+}
