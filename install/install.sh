@@ -140,6 +140,6 @@ if [ -n "$BLV" ]; then
 else
   echo "Blender not found: install the overcraft_blender folder later (Preferences ▸ Add-ons ▸ Install)."
 fi
-echo "→ Confirm both plug-ins in VectorCraft. Its panel: Object ▸ Plug-ins ▸ Overcraft."
+echo "→ Confirm both plug-ins in VectorCraft. Restart the apps, then click Connection in the EffectCraft panel: it opens VectorCraft's Overcraft panel."
 echo "→ In EffectCraft: Settings ▸ Scripting & Expressions ▸ “Allow Scripts to Write Files and Access Network”."
 echo "→ Then quit and restart your apps. The full guide: “Overcraft 1.1.0 Guide.pdf” (in French: “Guide Overcraft 1.1.0.pdf”), in this folder."

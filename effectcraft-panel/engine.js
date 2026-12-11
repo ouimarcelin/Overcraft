@@ -535,6 +535,15 @@ function OC11_status(msg, ok) {
 // Which apps answer on their control port: "● the connected ones  ○ the others". fresh: check
 // every port now (a click); otherwise FigCraft, DesignCraft and PhotoCraft come from the
 // watcher's last check (every 3 s).
+// Opens the Overcraft panel in VectorCraft. The "Overcraft" menu entry of a panel plug-in does not
+// open it in VectorCraft, so the control port does it. Returns true when VectorCraft answered.
+function OC11_openVcPanel() {
+  try {
+    var r = OC11_call(OC11_PORT_VC, "engine.execute", { command: "window.pluginPanel", params: { id: "app.overcraft.vectorcraft.panel" } }, 5);
+    return !r.closed;
+  } catch (e) { return false; }
+}
+
 function OC11_link(fresh) {
   var on = [], off = [];
   try { (OC11_vcOpen() ? on : off).push("VectorCraft"); } catch (e) { off.push("VectorCraft"); }
@@ -1157,7 +1166,7 @@ function OC11_tick() {
     OC11_cacheFile = OC11_paths.cache;
     if (cmd === "push") OC11_perform("push", true);
     else if (cmd === "separate") OC11_perform(OC11_vcOpen() ? "split" : "push", true);
-    else if (cmd === "panel") OC11_status("VectorCraft's Overcraft panel: Object ▸ Plug-ins ▸ Overcraft.", null);
+    else if (cmd === "panel") OC11_status(OC11_openVcPanel() ? "VectorCraft's Overcraft panel is open." : "VectorCraft is not connected.", null);
   }
   if (panel && panel[1]) {   // a button of VectorCraft's Overcraft panel
     if (panel[2] === "0" || panel[2] === "1") {

@@ -259,7 +259,7 @@ function Overcraft_run(action) {
     return;
   }
   if (action === "help") { Overcraft_help(); return; }
-  if (action === "link") { Overcraft_ui.link.text = OC11_link(true); return; }
+  if (action === "link") { OC11_openVcPanel(); Overcraft_ui.link.text = OC11_link(true); return; }
   if (action !== "newcomp" && action !== "newdoc" && !(app.project.activeItem instanceof CompItem)) {
     Overcraft_ui.status.text = Overcraft_openComp();
     return;
@@ -273,7 +273,7 @@ function Overcraft_openComp() { return "Open a composition first."; }
 
 function Overcraft_help() {
   alert("Overcraft " + Overcraft_VERSION + "\n\n" + ("This panel does the work for every app: leave it open.\n" +
-        "• VectorCraft: Object ▸ Plug-ins ▸ Overcraft\n" +
+        "• VectorCraft: click Connection here to open its Overcraft panel\n" +
         "• FigCraft: main menu ▸ Plugins ▸ Overcraft\n" +
         "• DesignCraft: Overcraft library (Window ▸ Utilities ▸ Library)\n" +
         "• PhotoCraft: Window ▸ Actions, Overcraft set\n" +
@@ -492,7 +492,7 @@ if (!OC11_ENGINE_ONLY) (function (thisObj) {
   var brow = sys.add("group");
   brow.orientation = "row"; brow.spacing = 8; brow.alignChildren = ["fill", "center"]; brow.alignment = ["fill", "top"];
   var bSetup = brow.add("button", undefined, "Connection");
-  bSetup.helpTip = "Check the apps' connection (VectorCraft, FigCraft, DesignCraft, PhotoCraft)";
+  bSetup.helpTip = "Check the apps' connection (VectorCraft, FigCraft, DesignCraft, PhotoCraft) and open the Overcraft panel in VectorCraft";
   var bHelp = brow.add("button", undefined, "Help");
   bSetup.preferredSize = bHelp.preferredSize = [-1, 30];
   bSetup.minimumSize = bHelp.minimumSize = [40, 30];

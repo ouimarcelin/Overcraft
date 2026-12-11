@@ -12,7 +12,7 @@ One package for macOS, Windows and Linux: `dist/Overcraft-1.1.0.zip`. It holds o
 | File | Runs in | Role |
 |---|---|---|
 | `Overcraft.wasm` (`vectorcraft-plugin/`, Rust) | VectorCraft | Object ▸ Plug-ins ▸ Overcraft: **Send to EffectCraft**, **Send as separate layers**. Writes the selection to its cache and bumps a counter in its `settings.json`. |
-| `OvercraftPanel.wasm` (`vectorcraft-panel/`, Rust) | VectorCraft | Object ▸ Plug-ins ▸ Overcraft (« Objet ▸ Modules externes » in French): a panel with one button per action and the “Center in composition” box. A click writes `<n>:<action>:<center>` to its own `settings.json` (and the selection to its cache). A panel plug-in can't declare menu commands, hence two plug-ins. |
+| `OvercraftPanel.wasm` (`vectorcraft-panel/`, Rust) | VectorCraft | opened by **Connection** in the EffectCraft panel: a panel with one button per action and the “Center in composition” box. A click writes `<n>:<action>:<center>` to its own `settings.json` (and the selection to its cache). A panel plug-in can't declare menu commands, hence two plug-ins. |
 | `figcraft/` (`figcraft-plugin/`, Rust) | FigCraft | Plug-ins ▸ Overcraft: the panel of buttons, with **Send to VectorCraft** (the selection as SVG into VectorCraft's document, at its place in its frame, or centred with “Center in composition”; a new document the frame's size when none is open). The EffectCraft panel imports the plug-in again when the version in `<Overcraft>/FigCraft/` changes. A press writes `▶ <label> · #<n> <action>` in its État field; the EffectCraft panel reads it (`plugin.ui`) and answers there. |
 | `Overcraft.dclib` (`designcraft-library/`) | DesignCraft | Library panel ▸ Overcraft: **Place** on a row puts an object labelled `overcraft:<action>`; the EffectCraft panel removes it, gives the selection back and runs the action. The geometry comes from the selection's snippet (`snippet.export`, a zip the panel inflates itself). |
 | PhotoCraft action set | PhotoCraft | Actions panel (Button Mode) ▸ Overcraft: each action adds a swatch `overcraft:<action>`; the EffectCraft panel deletes it and runs the action (layers, one layer, image sequence, swatches). The panel builds the set itself. |
@@ -41,7 +41,7 @@ One package for macOS, Windows and Linux: `dist/Overcraft-1.1.0.zip`. It holds o
    - Windows: `powershell -ExecutionPolicy Bypass -File install.ps1`
 
    Add `--sans-port` (or `--no-port`, `-SansPort`) to skip the control port. Without the port, only the plug-in's data passes: paths, fills and strokes.
-3. Confirm the two plug-ins in VectorCraft (Overcraft and its panel), then open **Object ▸ Plug-ins ▸ Overcraft** (« Objet ▸ Modules externes ▸ Overcraft »).
+3. Confirm the two plug-ins in VectorCraft (Overcraft and its panel), restart the apps, then click **Connection** in the EffectCraft panel: it opens VectorCraft's Overcraft panel. (The panel's own « Overcraft » menu entry does not open it in VectorCraft.)
 4. In EffectCraft, turn on **Settings ▸ Scripting & Expressions ▸ Allow Scripts to Write Files and Access Network** (« Réglages ▸ Scripts et expressions ▸ Autoriser les scripts à écrire des fichiers et à accéder au réseau »). The panel needs it for sockets and for files outside the project.
 5. Open the panel: **Window ▸ Overcraft 1.1.0 ▸ Overcraft.jsx**.
 
@@ -55,7 +55,7 @@ the English labels and gives their meaning.
 
 ## Use
 
-- In VectorCraft: the **Overcraft** panel (Object ▸ Plug-ins ▸ Overcraft) runs every action below; EffectCraft's panel carries them out. **Object ▸ Plug-ins ▸ Overcraft** still sends the selection.
+- In VectorCraft: the **Overcraft** panel (opened by **Connection** in the EffectCraft panel) runs every action below; EffectCraft's panel carries them out. **Object ▸ Plug-ins ▸ Overcraft** still sends the selection.
 - Every app shows the buttons in the same order and with the same names, most used first: **Transfer**, **Update**, then the variants (**One layer**, **Layer per shape**, **Rasterize**), then **Swatches**. PhotoCraft adds **Image sequence** and has no Update. New comp, document import and guides were removed from the buttons.
 - The EffectCraft panel keeps only what needs EffectCraft's selection: **Send shapes** and **New doc** (to VectorCraft), and **Update**. The line under the status lists the apps that answer on their port (●) and those that don't (○); SYSTEM ▸ Connexion checks them again.
 

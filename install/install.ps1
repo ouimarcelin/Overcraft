@@ -86,7 +86,7 @@ if ($vc) {
   $vcArgs += "`"$(Join-Path $here 'Overcraft.wasm')`""
   $vcArgs += "`"$(Join-Path $here 'OvercraftPanel.wasm')`""
   Start-Process -FilePath $vc -WorkingDirectory (Split-Path $vc) -ArgumentList $vcArgs
-  Write-Host "-> Confirm both plug-ins in VectorCraft. Its panel: Object > Plug-ins > Overcraft."
+  Write-Host "-> Confirm both plug-ins in VectorCraft. Restart the apps, then click Connection in the EffectCraft panel: it opens VectorCraft's Overcraft panel."
 } else {
   Write-Host "VectorCraft not found: install the plug-ins later (open Overcraft.wasm and OvercraftPanel.wasm with VectorCraft)."
 }
