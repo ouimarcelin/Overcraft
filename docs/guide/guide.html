@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Overcraft 1.1.0 · Guide d'installation et d'utilisation</title>
+<!--
+  The PDF guide shipped in the package: 5 pages, A4 landscape (842 × 595 pt), one <section class="page"> each.
+  docs/guide/render.swift turns it into « Guide Overcraft 1.1.0.pdf » and reports any overflow or overlap.
+-->
+<style>
+:root {
+  --ink: #17181c; --ink2: #464954; --ink3: #7b7f8a; --line: #e2e4ea; --soft: #f4f5f8;
+  --ec: #e0368f; --vc: #e8573f; --fc: #18a873; --dc: #6f9e2e; --pc: #4a73d9; --bl: #e87d0d;
+  --ok: #1f9d55; --warn: #d97706; --err: #d14343;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { background: #e4e6eb; }
+body { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--ink);
+       font-size: 10px; line-height: 1.42; -webkit-font-smoothing: antialiased; padding: 24px 0; }
+body.pdf { padding: 0; background: #fff; }
+
+/* ---------- page frame ---------- */
+.page { width: 842px; height: 595px; margin: 0 auto 24px; background: #fff; position: relative; overflow: hidden;
+        padding: 28px 36px 0; box-shadow: 0 2px 14px rgba(0,0,0,.12); }
+body.pdf .page { margin: 0 auto; box-shadow: none; }
+.foot { position: absolute; left: 36px; right: 36px; bottom: 13px; display: flex; justify-content: space-between;
+        font-size: 8px; color: var(--ink3); border-top: 1px solid var(--line); padding-top: 5px; }
+.ph { margin-bottom: 12px; }
+.kicker { font-size: 8.5px; font-weight: 700; letter-spacing: 1.3px; text-transform: uppercase; color: var(--ink3); margin-bottom: 2px; }
+h1 { font-size: 21px; line-height: 1.15; letter-spacing: -.3px; font-weight: 750; }
+h2 { font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+h3 { font-size: 10.5px; font-weight: 700; }
+p { margin-bottom: 5px; }
+b { font-weight: 650; }
+.muted { color: var(--ink3); }
+.mini { font-size: 8.8px; line-height: 1.4; }
+.path { font-weight: 650; }
+.path i { font-style: normal; color: var(--ink3); padding: 0 1px; }
+code { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 9px; background: var(--soft); border: 1px solid var(--line);
+       border-radius: 3px; padding: 0 3px; white-space: nowrap; }
+.term { background: #15161a; color: #e9ecf2; border-radius: 6px; padding: 6px 9px; font-family: "SF Mono", Menlo, monospace;
+        font-size: 9px; margin-top: 4px; white-space: nowrap; }
+.term .p { color: #6fd3a3; }
+
+.grid2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 16px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+.card { border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; background: #fff; min-width: 0; }
+.card.soft { background: var(--soft); border-color: transparent; }
+.note { border-left: 3px solid var(--warn); background: #fff8ec; padding: 6px 10px; border-radius: 0 7px 7px 0; color: #5b4310; }
+.note.key { border-color: var(--ec); background: #fdf0f6; color: #5e1d3c; }
+.note.info { border-color: var(--pc); background: #f0f4fe; color: #23345e; }
+
+/* numbered steps */
+.steps { list-style: none; counter-reset: st; }
+.steps > li { counter-increment: st; position: relative; padding-left: 25px; margin-bottom: 6px; }
+.steps > li::before { content: counter(st); position: absolute; left: 0; top: -1px; width: 17px; height: 17px; border-radius: 50%;
+                     background: var(--c, var(--ink)); color: #fff; font-weight: 700; font-size: 9px;
+                     display: flex; align-items: center; justify-content: center; }
+.steps.sm > li { padding-left: 21px; margin-bottom: 4px; }
+.steps.sm > li::before { width: 15px; height: 15px; font-size: 8px; top: 0; }
+ul.dots { list-style: none; }
+ul.dots li { position: relative; padding-left: 11px; margin-bottom: 4px; }
+ul.dots li::before { content: ""; position: absolute; left: 2px; top: 6px; width: 4px; height: 4px; border-radius: 50%; background: var(--ink3); }
+
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-size: 8px; text-transform: uppercase; letter-spacing: .8px; color: var(--ink3); font-weight: 700;
+     padding: 0 8px 4px 0; border-bottom: 1.5px solid var(--ink); }
+td { padding: 4px 8px 4px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+td:first-child { font-weight: 650; }
+.ico { width: 20px; height: 20px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center;
+       color: #fff; font-weight: 800; font-size: 9px; flex: none; background: var(--c); }
+
+/* ---------- page 1 ---------- */
+.p1 { padding-top: 0; }
+.band { margin: 0 -36px 24px; padding: 28px 36px 26px; background: #15161b; color: #fff; display: flex; align-items: center; gap: 18px; position: relative; }
+.band img { width: 56px; height: 56px; filter: invert(1); }
+.band .t1 { font-size: 26px; font-weight: 760; letter-spacing: -.5px; line-height: 1.1; }
+.band .t2 { font-size: 14px; color: #d0d3db; font-weight: 550; }
+.band .t3 { font-size: 10.5px; color: #9a9eaa; margin-top: 5px; }
+.band .sys { position: absolute; right: 36px; top: 24px; font-size: 9px; color: #8d919c; text-align: right; }
+.hub { position: relative; width: 400px; height: 250px; }
+.hub svg { position: absolute; left: 0; top: 0; }
+.hub .node { position: absolute; width: 124px; height: 54px; border-radius: 9px; padding: 7px 10px; color: #fff; font-weight: 700; font-size: 11px; }
+.hub .node small { display: block; font-weight: 500; font-size: 8.3px; opacity: .92; line-height: 1.3; margin-top: 1px; }
+.hub .center { left: 105px; top: 96px; width: 190px; height: 62px; background: var(--ec); text-align: center;
+               display: flex; flex-direction: column; justify-content: center; box-shadow: 0 6px 20px rgba(224,54,143,.32); }
+.needrow { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 8px; margin-bottom: 6px; }
+.needrow div { border-left: 3px solid var(--c); background: var(--soft); border-radius: 0 6px 6px 0; padding: 4px 8px; }
+.needrow b { display: block; font-size: 10px; }
+.needrow span { font-size: 8.5px; color: var(--ink2); }
+
+/* ---------- page 3: EffectCraft panel mock-up and the centre demo ---------- */
+.mock { border-radius: 9px; box-shadow: 0 5px 18px rgba(20,22,30,.2), 0 0 0 1px rgba(0,0,0,.08); font-size: 8.8px; }
+.m-ec { background: #232323; color: #ddd; width: 206px; padding-bottom: 6px; }
+.m-ec .bar { background: #2d2d2d; color: #fff; height: 21px; display: flex; align-items: center; padding: 0 9px; font-weight: 600;
+             border-radius: 9px 9px 0 0; border-bottom: 2px solid #3d7bf2; }
+.m-ec .sec { position: relative; background: #2a2a2a; margin: 5px 6px 0; height: 19px; display: flex; align-items: center;
+             padding: 0 7px; font-weight: 600; font-size: 8.3px; color: #cfcfcf; }
+.m-ec .row { display: flex; gap: 4px; padding: 4px 6px 0; }
+.m-ec .btn { flex: 1; background: #161616; border: 1px solid #3c3c3c; border-radius: 3px; height: 19px; display: flex; align-items: center;
+             justify-content: center; color: #e6e6e6; }
+.m-ec .opt { padding: 4px 10px 0; color: #cfcfcf; }
+.m-ec .status, .m-ec .link { position: relative; margin: 5px 6px 0; background: #2a2a2a; padding: 4px 6px; color: #cfcfcf; }
+.m-ec .ver { padding: 5px 7px 0; color: #8a8a8a; font-size: 8px; }
+.pin { position: absolute; left: -21px; top: 50%; margin-top: -7px; width: 14px; height: 14px; border-radius: 50%; background: #ffd23f;
+       color: #222; font-size: 8px; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #fff; }
+.legend { list-style: none; margin-top: 10px; }
+.legend li { display: flex; gap: 6px; margin-bottom: 3px; }
+.legend .pin { position: static; margin: 1px 0 0; flex: none; box-shadow: none; }
+.frames { display: flex; gap: 10px; margin: 4px 0 5px; }
+.frames > div { flex: 1; }
+.frame { position: relative; height: 44px; border: 1.5px dashed #b7bcc7; border-radius: 5px; background: #fafbfc; margin-top: 3px; }
+.frame i { position: absolute; width: 24px; height: 15px; border-radius: 3px; background: var(--vc); }
+
+/* ---------- page 4: one card per app ---------- */
+.apps { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+.app { border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: 9px; padding: 9px 11px; min-width: 0; }
+.app .ah { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; }
+.app .ah h3 { font-size: 12px; }
+.app .ah span:last-child { font-size: 8.5px; color: var(--ink3); margin-left: auto; text-align: right; }
+.where { background: var(--soft); border-radius: 6px; padding: 4px 7px; margin-bottom: 7px; font-size: 9.2px; }
+.where .l { font-size: 7.5px; font-weight: 700; letter-spacing: .8px; color: var(--ink3); text-transform: uppercase; margin-right: 5px; }
+.chips { margin-bottom: 6px; line-height: 1; }
+.chips .h { display: block; font-size: 7.8px; color: var(--ink3); font-weight: 600; margin: 2px 0 3px; }
+.chip { display: inline-block; font-size: 8px; border-radius: 4px; padding: 3px 5px; margin: 0 2px 3px 0; white-space: nowrap; }
+.chips.vc .chip { background: #3a3e47; color: #f1f1f3; }
+.chips.fc .chip { background: #2c2c2c; color: #eee; border: 1px solid #555; }
+.chips.fc .chip.pri { background: #17cf8a; border-color: #17cf8a; color: #10261c; }
+.chips.dc .chip { background: #fff; color: #222; border: 1px solid #cfdcbb; }
+.chips.pc .chip { color: #fff; font-weight: 600; }
+.chips.bl .chip { background: #545454; color: #eee; }
+.chips.ec .chip { background: #161616; color: #e6e6e6; border: 1px solid #3c3c3c; }
+.app p, .app li { font-size: 9.2px; line-height: 1.38; }
+
+/* ---------- page 5 ---------- */
+.trouble td:first-child { width: 186px; }
+.trouble td { padding: 6px 8px 6px 0; }
+.acts td { padding: 6px 8px 6px 0; }
+.big { font-size: 20px; font-weight: 760; line-height: 1.1; letter-spacing: -.3px; margin: 3px 0 4px; }
+.gl { color: var(--ink3); font-weight: 400; font-size: 8.5px; white-space: nowrap; }
+.acts .gl { display: block; margin-top: 0; line-height: 1.2; }
+.acts td { padding-top: 4px; padding-bottom: 4px; }
+</style>
+</head>
+<body>
+
+<!-- ======================= 1. WHAT IT IS ======================= -->
+<section class="page p1">
+  <div class="band bleed">
+    <img src="logo.png" alt="">
+    <div>
+      <div class="t1">Overcraft 1.1.0</div>
+      <div class="t2">Guide d'installation et d'utilisation</div>
+      <div class="t3">Envoyez formes, calques et scènes 3D vers EffectCraft en un clic, depuis vos apps de création, sans rien redessiner.</div>
+    </div>
+    <div class="sys">macOS · Windows · Linux</div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:400px minmax(0,1fr);gap:28px">
+    <div class="hub">
+      <svg viewBox="0 0 400 250" width="400" height="250">
+        <defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#9aa0ac"/></marker>
+              <marker id="b" markerWidth="8" markerHeight="8" refX="2" refY="4" orient="auto"><path d="M8,0 L0,4 L8,8 z" fill="#9aa0ac"/></marker></defs>
+        <g stroke="#9aa0ac" stroke-width="1.6" fill="none" marker-end="url(#a)">
+          <path d="M62,57 C62,84 152,78 160,93" marker-start="url(#b)"/>
+          <path d="M200,57 L200,93"/>
+          <path d="M338,57 C338,84 248,78 240,93"/>
+          <path d="M131,193 C131,174 170,178 176,161"/>
+          <path d="M269,193 C269,174 230,178 224,161"/>
+        </g>
+      </svg>
+      <div class="node" style="left:0;top:0;background:var(--vc)">VectorCraft<small>panneau Overcraft · aller et retour</small></div>
+      <div class="node" style="left:138px;top:0;background:var(--fc)">FigCraft<small>plug-in Overcraft</small></div>
+      <div class="node" style="left:276px;top:0;background:var(--dc)">DesignCraft<small>bibliothèque Overcraft</small></div>
+      <div class="node center">EffectCraft<small>panneau Overcraft : il reçoit les envois et crée les calques</small></div>
+      <div class="node" style="left:69px;top:196px;background:var(--pc)">PhotoCraft<small>jeu d'actions Overcraft</small></div>
+      <div class="node" style="left:207px;top:196px;background:var(--bl)">Blender<small>add-on · reçoit aussi VectorCraft</small></div>
+    </div>
+    <div>
+      <h2>Le principe</h2>
+      <p>Chaque app reçoit des boutons Overcraft. Vous sélectionnez, vous cliquez, et le résultat arrive dans votre composition EffectCraft : calques de forme modifiables, images ou scène 3D.</p>
+      <div class="note key" style="margin:7px 0 10px">Le <b>panneau Overcraft d'EffectCraft</b> fait tout le travail : il doit rester <b>ouvert</b> pendant que vous utilisez les autres apps.</div>
+      <h2>Les 3 règles</h2>
+      <ol class="steps" style="--c:var(--ec)">
+        <li><b>EffectCraft ouvert</b>, avec le panneau Overcraft et une composition active.</li>
+        <li><b>Sélectionnez puis cliquez dans la même app</b> : les boutons sont là où se trouve votre sélection.</li>
+        <li><b>Relancez vos apps une fois après l'installation</b> : c'est au lancement qu'elles se relient à EffectCraft.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div style="margin-top:22px">
+    <h2>Ce qu'il vous faut</h2>
+    <div class="needrow">
+      <div style="--c:var(--ec)"><b>EffectCraft</b><span>0.26 · obligatoire</span></div>
+      <div style="--c:var(--vc)"><b>VectorCraft</b><span>0.25</span></div>
+      <div style="--c:var(--fc)"><b>FigCraft</b><span>0.20</span></div>
+      <div style="--c:var(--dc)"><b>DesignCraft</b><span>0.22</span></div>
+      <div style="--c:var(--pc)"><b>PhotoCraft</b><span>0.24</span></div>
+      <div style="--c:var(--bl)"><b>Blender</b><span>4.2 ou plus</span></div>
+    </div>
+    <p class="mini muted">Versions testées. Seul EffectCraft est obligatoire : chaque autre lien marche seul. L'interface d'Overcraft est en anglais : ce guide donne le sens de chaque bouton.</p>
+    <div class="note" style="margin-top:8px"><b>Vous aviez Overcraft 1.0 ?</b> Quittez l'app Overcraft 1.0 pour de bon (sinon tout arrive en double) et retirez son ancienne bibliothèque de symboles dans VectorCraft.</div>
+  </div>
+  <div class="foot"><span>Overcraft 1.1.0 · Guide d'installation et d'utilisation</span><span>1 / 5</span></div>
+</section>
+
+<!-- ======================= 2. INSTALL ======================= -->
+<section class="page">
+  <div class="ph"><div class="kicker">Installation · 5 minutes</div><h1>Installer, puis régler une seule fois</h1></div>
+  <div class="grid2">
+    <div class="card">
+      <h2>macOS et Linux</h2>
+      <ol class="steps">
+        <li><b>Décompressez</b> <code>Overcraft-1.1.0.zip</code>. Fermez Blender s'il est ouvert.</li>
+        <li><b>Ouvrez le Terminal</b>, tapez <code>sh</code> et une espace, <b>glissez</b> <code>install.sh</code> dans la fenêtre, puis Entrée.
+          <div class="term"><span class="p">$</span> sh ~/Downloads/Overcraft-1.1.0/install.sh</div></li>
+        <li><b>VectorCraft s'ouvre</b> : acceptez les deux plug-ins Overcraft.</li>
+        <li><b>Quittez puis relancez</b> EffectCraft, VectorCraft, FigCraft, DesignCraft et PhotoCraft.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2>Windows</h2>
+      <ol class="steps">
+        <li><b>Clic droit</b> sur le zip <span class="path"><i>▸</i> Extraire tout</span>. Fermez Blender s'il est ouvert.</li>
+        <li>Dans le dossier extrait, tapez <code>powershell</code> dans la barre d'adresse, Entrée, puis <b>collez</b> :
+          <div class="term"><span class="p">PS&gt;</span> powershell -ExecutionPolicy Bypass -File install.ps1</div></li>
+        <li><b>VectorCraft s'ouvre</b> : acceptez les deux plug-ins Overcraft.</li>
+        <li><b>Quittez puis relancez</b> vos apps. Une app reste déconnectée ? Fermez la session Windows et rouvrez-la.</li>
+      </ol>
+    </div>
+  </div>
+  <p class="mini muted" style="margin:7px 0 12px">L'installateur copie chaque module dans son app et donne à chacune un « port de contrôle », la ligne qui la relie à EffectCraft. Il compte au prochain lancement de l'app.</p>
+
+  <h2>Ensuite, une seule fois</h2>
+  <div class="grid3">
+    <div class="card"><div style="display:flex;gap:7px;align-items:center;margin-bottom:5px"><span class="ico" style="--c:var(--ec)">Ec</span><h3>Autoriser le panneau</h3></div>
+      <p><span class="path">EffectCraft <i>▸</i> Réglages <i>▸</i> Scripts et expressions</span> : cochez « Autoriser les scripts à écrire des fichiers et à accéder au réseau ».</p></div>
+    <div class="card"><div style="display:flex;gap:7px;align-items:center;margin-bottom:5px"><span class="ico" style="--c:var(--ec)">Ec</span><h3>Ouvrir le panneau</h3></div>
+      <p><span class="path">Fenêtre <i>▸</i> Overcraft 1.1.0 <i>▸</i> Overcraft.jsx</span>. Ancrez-le où vous voulez et laissez-le ouvert.</p></div>
+    <div class="card"><div style="display:flex;gap:7px;align-items:center;margin-bottom:5px"><span class="ico" style="--c:var(--vc)">Vc</span><h3>Ouvrir le panneau VectorCraft</h3></div>
+      <p><span class="path">Objet <i>▸</i> Modules externes <i>▸</i> Overcraft</span>. Ancrez-le à côté de vos autres panneaux.</p></div>
+    <div class="card"><div style="display:flex;gap:7px;align-items:center;margin-bottom:5px"><span class="ico" style="--c:var(--fc)">Fc</span><h3>FigCraft, DesignCraft, PhotoCraft</h3></div>
+      <p><b>Rien à faire.</b> Le panneau EffectCraft leur installe leur partie dès qu'elles s'ouvrent, et affiche un ✓.</p></div>
+    <div class="card"><div style="display:flex;gap:7px;align-items:center;margin-bottom:5px"><span class="ico" style="--c:var(--bl)">Bl</span><h3>Blender</h3></div>
+      <p>Déjà activé. Dans la vue 3D, touche <b>N</b>, onglet <b>Overcraft</b>.</p></div>
+    <div class="card soft"><h3 style="margin-bottom:5px">Vérifier que tout est relié</h3>
+      <p>En bas du panneau EffectCraft : <b>●</b> l'app répond, <b>○</b> elle est fermée ou pas encore relancée.</p></div>
+  </div>
+  <div class="foot"><span>Overcraft 1.1.0 · Guide d'installation et d'utilisation</span><span>2 / 5</span></div>
+</section>
+
+<!-- ======================= 3. PANEL + BUTTONS ======================= -->
+<section class="page">
+  <div class="ph"><div class="kicker">Utiliser Overcraft</div><h1>Le panneau EffectCraft et les boutons</h1></div>
+  <div style="display:grid;grid-template-columns:232px minmax(0,1fr);gap:26px">
+    <div style="padding-left:22px">
+      <div class="mock m-ec">
+        <div class="bar">Overcraft</div>
+        <div class="sec"><span class="pin">1</span>TO VECTORCRAFT</div>
+        <div class="row"><div class="btn">Send shapes</div><div class="btn">New doc</div></div>
+        <div class="sec"><span class="pin">2</span>FROM VECTORCRAFT</div>
+        <div class="row"><div class="btn">Update</div></div>
+        <div class="sec"><span class="pin">3</span>SYSTEM</div>
+        <div class="opt">☑ Center in composition</div>
+        <div class="opt">Image folder · Export scale</div>
+        <div class="row"><div class="btn">Connection</div><div class="btn">Help</div></div>
+        <div class="sec"><span class="pin">4</span>GROUPS</div>
+        <div class="status"><span class="pin">5</span>✓ 3 layers created.</div>
+        <div class="link"><span class="pin">6</span>● VectorCraft · FigCraft · PhotoCraft</div>
+        <div class="ver">Overcraft - 1.1.0</div>
+      </div>
+      <ul class="legend mini" style="margin-left:-22px">
+        <li><span class="pin">1</span><span>Calques de forme vers VectorCraft ; nouveau document à la taille de la compo.</span></li>
+        <li><span class="pin">2</span><span>La forme sélectionnée dans VectorCraft, sur les propriétés sélectionnées ici.</span></li>
+        <li><span class="pin">3</span><span>Centrer ; dossier des images ; netteté des images ; test des liens ; aide.</span></li>
+        <li><span class="pin">4</span><span>Precompose, Decompose, Show / hide, Delete (précomposer, décomposer, afficher / masquer, supprimer).</span></li>
+        <li><span class="pin">5</span><span>Résultat de la dernière action : ✓ réussi, ⚠ problème et solution.</span></li>
+        <li><span class="pin">6</span><span>Apps reliées : ● répond, ○ fermée.</span></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Les boutons, dans toutes les apps</h2>
+      <table class="acts">
+        <tr><th style="width:112px">Bouton</th><th>Ce que vous obtenez dans EffectCraft</th></tr>
+        <tr><td>Transfer <span class="gl">transférer</span></td><td>Un calque de forme par objet sélectionné, à sa place. Le cas courant.</td></tr>
+        <tr><td>One layer <span class="gl">un seul calque</span></td><td>Toute la sélection dans un seul calque de forme, pour un logo qui bouge d'un bloc.</td></tr>
+        <tr><td>Layer per shape <span class="gl">calque par forme</span></td><td>Un calque par forme ; les groupes deviennent des calques nuls parents.</td></tr>
+        <tr><td>Rasterize <span class="gl">rastériser</span></td><td>Une image PNG nette, pour les dégradés, textures et flous.</td></tr>
+        <tr><td>Swatches <span class="gl">nuances</span></td><td>Les couleurs de la palette, en carrés sur un calque guide.</td></tr>
+        <tr><td>Update <span class="gl">mettre à jour</span></td><td>Remplace tracé, couleur, taille ou contour d'un calque déjà animé (ci-dessous).</td></tr>
+      </table>
+      <p class="mini muted" style="margin:6px 0 16px">Mêmes noms et même ordre partout. PhotoCraft propose Transfer layers, One layer et Swatches, plus Image sequence (séquence d'images). Blender a ses propres boutons (page 4).</p>
+      <div class="grid2" style="gap:14px">
+        <div class="card">
+          <h3 style="margin-bottom:3px">Center in composition <span class="gl">centrer dans la compo</span></h3>
+          <div class="frames">
+            <div><b class="mini">Coché</b><div class="frame"><i style="left:calc(50% - 12px);top:13px"></i></div></div>
+            <div><b class="mini">Décoché</b><div class="frame"><i style="left:12px;top:7px"></i></div></div>
+          </div>
+          <p class="mini">Coché : l'envoi arrive au centre de la compo. Décoché : il garde sa place, le plan de travail (ou le cadre) devenant la compo.</p>
+          <p class="mini muted">Une seule case, partagée par les panneaux EffectCraft et VectorCraft.</p>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:5px">Update sans perdre l'animation</h3>
+          <ol class="steps sm mini" style="--c:var(--vc)">
+            <li>Dans EffectCraft, dépliez le calque et <b>sélectionnez la propriété</b> : Tracé, Taille, Couleur ou Épaisseur du contour.</li>
+            <li>Dans l'app de dessin, <b>sélectionnez la forme</b> modifiée.</li>
+            <li>Cliquez sur <b>Update</b>. Seules ces propriétés changent ; Cmd+Z (Ctrl+Z) annule.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Overcraft 1.1.0 · Guide d'installation et d'utilisation</span><span>3 / 5</span></div>
+</section>
+
+<!-- ======================= 4. APP BY APP ======================= -->
+<section class="page">
+  <div class="ph"><div class="kicker">App par app</div><h1>Où cliquer dans chaque app</h1></div>
+  <div class="apps">
+    <div class="app" style="--c:var(--vc)">
+      <div class="ah"><span class="ico">Vc</span><h3>VectorCraft</h3><span>vers EffectCraft et Blender</span></div>
+      <div class="where"><span class="l">Ouvrir</span><span class="path">Objet <i>▸</i> Modules externes <i>▸</i> Overcraft</span></div>
+      <div class="chips vc"><span class="chip">Transfer</span><span class="chip">Update</span><span class="chip">One layer</span><span class="chip">Rasterize</span><span class="chip">Layer per shape</span><span class="chip">Swatches</span><span class="chip">To Blender</span></div>
+      <ol class="steps sm">
+        <li>Dans EffectCraft, ouvrez la composition qui reçoit.</li>
+        <li>Dans VectorCraft, sélectionnez des formes.</li>
+        <li>Cliquez sur <b>Transfer</b>.</li>
+      </ol>
+      <p class="muted">La case « Center in composition » est sous les boutons.</p>
+    </div>
+
+    <div class="app" style="--c:var(--fc)">
+      <div class="ah"><span class="ico">Fc</span><h3>FigCraft</h3><span>vers EffectCraft et VectorCraft</span></div>
+      <div class="where"><span class="l">Ouvrir</span><span class="path">Logo (menu principal) <i>▸</i> Plugins <i>▸</i> Overcraft</span></div>
+      <div class="chips fc"><span class="chip pri">Transfer to EffectCraft</span><span class="chip">Send to VectorCraft</span>
+        <span class="h">More actions to EffectCraft</span><span class="chip">Update</span><span class="chip">One layer</span><span class="chip">Layer per shape</span><span class="chip">Rasterize</span><span class="chip">Swatches</span></div>
+      <p>Sélectionnez des calques ou des cadres, puis cliquez : le champ <b>Status</b> affiche ✓ ou ⚠.</p>
+      <p class="muted">Update : couleur, taille et contour, pas le tracé.</p>
+    </div>
+
+    <div class="app" style="--c:var(--dc)">
+      <div class="ah"><span class="ico">Dc</span><h3>DesignCraft</h3><span>vers EffectCraft</span></div>
+      <div class="where"><span class="l">Ouvrir</span><span class="path">Window <i>▸</i> Utilities <i>▸</i> Library</span> (s'ouvre seule)</div>
+      <div class="chips dc"><span class="chip">Transfer to EffectCraft</span><span class="chip">Update</span><span class="chip">One layer</span><span class="chip">Layer per shape</span><span class="chip">Rasterize</span><span class="chip">Swatches</span></div>
+      <ol class="steps sm">
+        <li>Sélectionnez des objets de la page.</li>
+        <li>Placez l'élément de l'action (<b>Place Item</b>, ou glissez-le).</li>
+        <li>Il disparaît aussitôt : l'action part.</li>
+      </ol>
+      <p class="muted">Ici, Rasterize donne une image SVG.</p>
+    </div>
+
+    <div class="app" style="--c:var(--pc)">
+      <div class="ah"><span class="ico">Pc</span><h3>PhotoCraft</h3><span>vers EffectCraft</span></div>
+      <div class="where"><span class="l">Ouvrir</span><span class="path">Fenêtre <i>▸</i> Actions</span>, jeu Overcraft, en Mode Boutons</div>
+      <div class="chips pc"><span class="chip" style="background:#7b4fd6">Transfer layers</span><span class="chip" style="background:#d9822b">One layer</span><span class="chip" style="background:#d9822b">Image sequence</span><span class="chip" style="background:#6e6e6e">Swatches</span></div>
+      <ol class="steps sm">
+        <li>Sélectionnez des calques dans le panneau Calques.</li>
+        <li>Cliquez sur l'action.</li>
+      </ol>
+      <p class="muted"><b>Image sequence</b> : la timeline (Fenêtre ▸ Timeline) image par image, 600 au plus.</p>
+    </div>
+
+    <div class="app" style="--c:var(--bl)">
+      <div class="ah"><span class="ico">Bl</span><h3>Blender</h3><span>scènes 3D</span></div>
+      <div class="where"><span class="l">Ouvrir</span>Vue 3D <i class="muted">▸</i> touche <b>N</b> <i class="muted">▸</i> onglet <b>Overcraft</b></div>
+      <div class="chips bl"><span class="chip">Import selection</span><span class="chip">Update shape</span><span class="chip">Send to EffectCraft</span></div>
+      <p><b>Import selection</b> : les formes sélectionnées dans VectorCraft deviennent des objets 3D.</p>
+      <p><b>Send to EffectCraft</b> : modèle, caméra, lumières et animation, dans une nouvelle compo à la taille et à la cadence de la scène.</p>
+      <p class="muted">Options : sous-panneaux « Import settings » et « Send settings ».</p>
+    </div>
+
+    <div class="app" style="--c:var(--ec)">
+      <div class="ah"><span class="ico">Ec</span><h3>EffectCraft → VectorCraft</h3><span>retour</span></div>
+      <div class="where"><span class="l">Ouvrir</span>Panneau EffectCraft, <b>TO VECTORCRAFT</b></div>
+      <div class="chips ec"><span class="chip">Send shapes</span><span class="chip">New doc</span></div>
+      <p><b>Send shapes</b> : les calques de forme sélectionnés arrivent dans VectorCraft en tracés modifiables.</p>
+      <p><b>New doc</b> : un document VectorCraft à la taille de la composition.</p>
+      <p class="muted">Aussi dans le panneau VectorCraft : « Get layers », « New doc ».</p>
+    </div>
+  </div>
+  <div class="foot"><span>Overcraft 1.1.0 · Guide d'installation et d'utilisation</span><span>4 / 5</span></div>
+</section>
+
+<!-- ======================= 5. TROUBLESHOOTING ======================= -->
+<section class="page">
+  <div class="ph"><div class="kicker" style="color:var(--err)">Dépannage</div><h1>En cas de problème</h1></div>
+  <div style="display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:24px">
+    <div>
+      <p class="mini muted" style="margin-bottom:7px">Lisez d'abord la ligne d'état du panneau EffectCraft (ou le champ Status de FigCraft) : elle dit presque toujours quoi faire.</p>
+      <table class="trouble">
+        <tr><th>Vous voyez</th><th>Que faire</th></tr>
+        <tr><td>Rien ne se passe</td><td>Ouvrez EffectCraft et son panneau Overcraft. Passez la souris sur le panneau pour rafraîchir l'état.</td></tr>
+        <tr><td>« … is not connected », ○</td><td>Quittez puis relancez l'app : elle se relie au lancement. Puis SYSTEM ▸ Connection.</td></tr>
+        <tr><td>« Open a composition first. »</td><td>Ouvrez la composition qui doit recevoir les calques.</td></tr>
+        <tr><td>« Nothing is selected in … »</td><td>Sélectionnez dans l'app de départ avant de cliquer.</td></tr>
+        <tr><td>« Select a property… », « No matching property… »</td><td>Update : dépliez le calque et sélectionnez Tracé, Taille, Couleur ou Épaisseur du contour.</td></tr>
+        <tr><td>« No shapes to send… »</td><td>Send shapes ne prend que des calques de forme.</td></tr>
+        <tr><td>« …: unreadable answer »</td><td>Mettez VectorCraft au premier plan, puis recommencez.</td></tr>
+        <tr><td>« App folders not found… »</td><td>Relancez install.sh ou install.ps1, puis rouvrez le panneau.</td></tr>
+        <tr><td>Le panneau ne joint aucune app</td><td>Cochez le réglage « Autoriser les scripts… » (page 2).</td></tr>
+        <tr><td>Tout arrive en double</td><td>Overcraft 1.0 tourne encore : quittez-le.</td></tr>
+        <tr><td>Pas d'onglet Overcraft dans Blender</td><td>Préférences ▸ Add-ons : cochez « Overcraft ».</td></tr>
+        <tr><td>« Sequence too long… »</td><td>Ramenez la timeline PhotoCraft à 600 images au plus.</td></tr>
+      </table>
+    </div>
+    <div>
+      <div class="card soft" style="margin-bottom:12px">
+        <h3>Le geste de base</h3>
+        <div class="big">Sélectionner, cliquer.</div>
+        <p class="mini muted" style="margin:0">Dans l'app de départ, avec EffectCraft ouvert, son panneau Overcraft et une composition active.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:6px">Bon à savoir</h3>
+        <ul class="dots mini">
+          <li><b>Ports de contrôle</b> réglés par l'installateur : VectorCraft 7979, FigCraft 7981, DesignCraft 7983, PhotoCraft 7985.</li>
+                    <li><b>Sans port</b> (<code>--sans-port</code>, <code>-SansPort</code>), VectorCraft ne fait que Transfer et One layer.</li>
+          <li><b>Images créées</b> (PNG, PSD, séquences) : dans l'Image folder (dossier des images) du panneau EffectCraft, par défaut <code>./Overcraft</code> à côté du projet.</li>
+          <li><b>Dossiers des apps</b> : <code>~/Library/Application Support</code> (macOS), <code>%APPDATA%</code> (Windows), <code>~/.config</code> (Linux).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Overcraft 1.1.0 · Guide d'installation et d'utilisation</span><span>5 / 5</span></div>
+</section>
+
+</body>
+</html>

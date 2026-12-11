@@ -462,10 +462,10 @@ def parse(svg_text):
         m0 = (1, 0, 0, 1, -vb[0], -vb[1])   # viewBox origin only: sizes stay in user units (no double scale)
     walk(root, m0, {"fill": "#000000"}, None)
     if counts["text"]:
-        warnings.append(f"{counts['text']} texte(s) non vectorisé(s) ignoré(s)")
+        warnings.append(f"{counts['text']} unoutlined text(s) skipped")
     if counts["image"]:
-        warnings.append(f"{counts['image']} image(s) ignorée(s)")
+        warnings.append(f"{counts['image']} image(s) skipped")
     if counts["stroke"]:
-        warnings.append(f"{counts['stroke']} contour(s) sans remplissage ignoré(s)")
+        warnings.append(f"{counts['stroke']} unfilled stroke(s) skipped")
     size = (vb[2], vb[3]) if len(vb) == 4 else (float(NUM.findall(root.get("width") or "0")[0]), float(NUM.findall(root.get("height") or "0")[0]))
     return {"shapes": shapes, "size": size, "warnings": warnings}

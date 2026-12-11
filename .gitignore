@@ -1,15 +1,9 @@
-# Build outputs (./build.sh, ./build-portable.sh)
+# Build outputs (./build.sh)
 build/
 dist/
 target/
-figcraft-plugin/overcraft_figcraft.wasm
-portable/res/*
-!portable/res/.keep
-icons-source/glyphs/icons.js
 
-# Local and test files
+# Local files
 .DS_Store
 __pycache__/
 *.pyc
-CLAUDE.local.md
-tests/**/out/

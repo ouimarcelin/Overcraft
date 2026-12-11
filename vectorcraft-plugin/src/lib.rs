@@ -2,14 +2,15 @@
 //!
 //! Adds Object › Plug-ins › Overcraft › "Envoyer vers EffectCraft".
 //! The command does not change the document. It hands the selection to the
-//! Overcraft app, which sends it to EffectCraft:
+//! Overcraft panel in EffectCraft (1.1.0: no Overcraft app in between), which
+//! sends it into the active composition:
 //!   * cache entry `selection`: the selected paths as VectorCraft gives them
 //!     to a filter (geometry, fills, strokes), used when VectorCraft runs
 //!     without its control port;
-//!   * setting `push`: a counter the Overcraft app watches
+//!   * setting `push`: a counter the EffectCraft panel watches
 //!     (Plug-ins/storage/<id>/settings.json);
-//!   * setting `last`: "<counter>:<command>" (push, separate or panel), so the
-//!     app knows which command ran.
+//!   * setting `last`: "<counter>:<command>" (push or separate), so the
+//!     panel knows which command ran.
 
 use serde_json::{json, Value};
 
@@ -20,13 +21,12 @@ const MANIFEST: &str = r#"{
   "version": "1.1.0",
   "kind": "filter",
   "author": "Overcraft",
-  "description": "Envoie la sélection vers EffectCraft (calques de forme), via l'app Overcraft.",
+  "description": "Sends the selection to EffectCraft (shape layers), through EffectCraft's Overcraft panel.",
   "permissions": ["doc.read", "doc.write", "settings", "cache"],
   "params": {},
   "commands": [
-    {"id": "push", "label": "Envoyer vers EffectCraft"},
-    {"id": "separate", "label": "Envoyer en calques séparés"},
-    {"id": "panel", "label": "Afficher le panneau Overcraft"}
+    {"id": "push", "label": "Send to EffectCraft"},
+    {"id": "separate", "label": "Send as separate layers"}
   ]
 }"#;
 

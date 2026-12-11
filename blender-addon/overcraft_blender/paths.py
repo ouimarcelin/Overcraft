@@ -19,3 +19,6 @@ def support_dir():
 BLENDER_DIR = os.path.join(support_dir(), "Blender")
 TOKEN_FILE = os.path.join(BLENDER_DIR, "token")
 EXPORT_DIR = os.path.join(BLENDER_DIR, "exports")
+# Blender → EffectCraft: the add-on writes the newest export's request here; the EffectCraft
+# Overcraft panel watches the file and builds the 3D comp.
+REQUEST_FILE = os.path.join(BLENDER_DIR, "request.json")

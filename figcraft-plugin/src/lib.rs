@@ -7,18 +7,22 @@ use serde_json::{json, Value};
 
 const LOGO: &str = include_str!("logo.b64");
 
-const ACTIONS: [(&str, &str); 10] = [
-    ("push", "Transférer vers EffectCraft"),
-    ("split", "Diviser en calques"),
-    ("combine", "Combiner en un seul calque"),
-    ("newcomp", "Nouvelle compo depuis le cadre"),
-    ("importdoc", "Importer le document"),
-    ("rasterize", "Rastériser la sélection"),
-    ("guides", "Transférer les repères"),
-    ("swatches", "Transférer les styles de couleur"),
-    ("update", "Mettre à jour les propriétés"),
-    ("setup", "Système"),
+/// The panel's sections, most used first: (heading image, buttons). FigCraft's panel has no rows
+/// of its own: buttons follow one another, and an image starts a new line. A heading is an image
+/// (assets/heading.swift), not a note: a note leaves a big gap under itself, an image sits as
+/// close to its buttons as the banner does to the first row. The first row's heading is the banner.
+/// A button: (id, label).
+type Button = (&'static str, &'static str);
+const SECTIONS: &[(Option<&str>, &[Button])] = &[
+    (None, &[("push", "Transfer to EffectCraft"), ("tovc", "Send to VectorCraft")]),
+    (Some(include_str!("heading-ec.b64")),
+     &[("update", "Update"), ("combine", "One layer"), ("split", "Layer per shape"),
+       ("rasterize", "Rasterize"), ("swatches", "Swatches")]),
 ];
+
+fn action(id: &str) -> Option<&'static Button> {
+    SECTIONS.iter().flat_map(|(_, r)| r.iter()).find(|(a, _)| *a == id)
+}
 
 #[link(wasm_import_module = "figcraft")]
 extern "C" {
@@ -55,14 +59,18 @@ fn reply() -> Vec<u8> {
 fn panel(status: &str) -> Value {
     let mut controls = vec![json!({"type": "image", "data": LOGO.trim(), "label": "Overcraft"})];
     let hide = hidden();
-    let visible: Vec<&(&str, &str)> = ACTIONS.iter().filter(|(id, _)| !hide.iter().any(|h| h == id)).collect();
-    for (i, (id, label)) in visible.iter().enumerate() {
-        if i > 0 && i % 3 == 0 {
-            controls.push(json!({"type": "note", "label": " "}));   // new row of buttons
+    // The main buttons right under the banner, then each group under its heading image.
+    for (n, (heading, buttons)) in SECTIONS.iter().enumerate() {
+        let visible: Vec<&Button> = buttons.iter().filter(|(id, _)| !hide.iter().any(|h| h == id)).collect();
+        if visible.is_empty() { continue; }
+        if let Some(image) = heading {
+            controls.push(json!({"type": "image", "name": format!("heading{n}"), "data": image.trim()}));
         }
-        controls.push(json!({"type": "button", "name": id, "label": label}));
+        for (id, label) in visible {
+            controls.push(json!({"type": "button", "name": id, "label": label}));
+        }
     }
-    controls.push(json!({"type": "text", "name": "status", "label": "État", "value": status}));
+    controls.push(json!({"type": "text", "name": "status", "label": "Status", "value": status}));
     json!({"title": "Overcraft", "controls": controls})
 }
 
@@ -76,19 +84,19 @@ pub extern "C" fn figcraft_run(_input_len: i32) -> i32 {
     let input: Value = serde_json::from_slice(&reply()).unwrap_or(json!({}));
     let event = &input["event"];
     let status = match event["control"].as_str() {
-        None => "Prêt.".to_string(),
+        None => "Ready.".to_string(),
         Some("status") => {
             let v = event["value"].as_str().unwrap_or("");
             // "config:hide=a,b" from the Overcraft app: which buttons to show.
             if let Some(list) = v.strip_prefix("config:hide=") {
                 let ids: Vec<String> = list.split(',').filter(|s| !s.is_empty()).map(String::from).collect();
                 set_hidden(&ids);
-                "Boutons mis à jour.".to_string()
+                "Buttons updated.".to_string()
             } else {
                 v.to_string()
             }
         }
-        Some(control) => match ACTIONS.iter().find(|(id, _)| *id == control) {
+        Some(control) => match action(control) {
             Some((id, label)) => {
                 let n = unsafe { COUNT += 1; COUNT };
                 format!("▶ {label} · #{n} {id}")

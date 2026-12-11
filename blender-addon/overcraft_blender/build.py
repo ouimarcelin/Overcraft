@@ -140,7 +140,7 @@ def _find(full_key):
 def import_shapes(context, parsed, s, params):
     shapes = parsed["shapes"]
     if not shapes:
-        raise ValueError("Rien à importer : aucune forme remplie dans la sélection.")
+        raise ValueError("Nothing to import: no filled shapes in the selection.")
     k = s.scale / 1000.0                         # SVG units → metres
     doc = params.get("doc") or "VectorCraft"
     name = params.get("name") or doc
@@ -211,10 +211,10 @@ def import_shapes(context, parsed, s, params):
     created = len(made) - updated
     parts = []
     if created:
-        parts.append(f"{created} objet{'s' if created > 1 else ''} importé{'s' if created > 1 else ''}")
+        parts.append(f"{created} object{'s' if created > 1 else ''} imported")
     if updated:
-        parts.append(f"{updated} mis à jour")
-    where = f" dans « {col.name} »" if col else ""
+        parts.append(f"{updated} updated")
+    where = f" in “{col.name}”" if col else ""
     return {"message": " · ".join(parts) + where + ".", "created": created, "updated": updated}
 
 

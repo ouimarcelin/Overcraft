@@ -99,7 +99,7 @@ def _sidecar(context, objs):
     scene = context.scene
     r = scene.render
     return {
-        "file": os.path.basename(bpy.data.filepath) or "Sans titre",
+        "file": os.path.basename(bpy.data.filepath) or "Untitled",
         "scene": scene.name,
         "fps": r.fps / r.fps_base,
         "frameStart": scene.frame_start,
@@ -117,7 +117,7 @@ def export(context, s):
     """Writes the .glb file(s) and .json in EXPORT_DIR; returns the request for Overcraft."""
     objs = _objects(context, s)
     if not any(o.type in GEOMETRY for o in objs):
-        raise ValueError("Rien à envoyer : sélectionne au moins un objet 3D.")
+        raise ValueError("Nothing to send: select at least one 3D object.")
     os.makedirs(EXPORT_DIR, exist_ok=True)
     base = os.path.splitext(os.path.basename(bpy.data.filepath))[0] or "Blender"
     stem = os.path.join(EXPORT_DIR, f"{base}-{time.strftime('%Y%m%d-%H%M%S')}")
@@ -153,4 +153,4 @@ def export(context, s):
         json.dump(info, f, indent=2)
     n = len(info["objects"])
     return {"action": "toEffectCraft", "glb": stem + ".glb", "json": stem + ".json",
-            "label": f"{n} objet{'s' if n > 1 else ''}"}
+            "label": f"{n} object{'s' if n > 1 else ''}"}
